@@ -1,0 +1,39 @@
+name: CloudSeller
+version: '${project.version}'
+main: ru.cloudseller.CloudSeller
+api-version: '1.21'
+authors: [CloudSeller]
+description: Динамический купец с мировым банком Towny и налогом в казну города.
+softdepend: [Vault, Towny, Essentials]
+
+commands:
+  seller:
+    description: Открыть меню купца
+    usage: /seller
+    aliases: [buyer]
+
+permissions:
+  cloudseller.use:
+    description: Доступ к команде /seller и её алиасу /buyer
+    default: true
+  cloudseller.admin:
+    description: Перезагрузка конфигурации и принудительное обновление ассортимента
+    default: op
+  cloudseller.multiplier.1:
+    description: Множитель купца +5%
+    default: false
+  cloudseller.multiplier.2:
+    description: Множитель купца +10%
+    default: false
+  cloudseller.multiplier.3:
+    description: Множитель купца +15%
+    default: false
+  cloudseller.multiplier.4:
+    description: Множитель купца +20%
+    default: false
+  cloudseller.multiplier.5:
+    description: Множитель купца +25%
+    default: false
+  cloudseller.multiplier.6:
+    description: Множитель купца +35%
+    default: false

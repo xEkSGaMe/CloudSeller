@@ -1,0 +1,177 @@
+# ============================================================
+#  Ассортимент CloudSeller
+#  price — цена за 64 штуки (pricing.stack-size в config.yml).
+#  В каждой категории может быть любое количество вариантов;
+#  при обновлении выбирается нужное число случайных.
+# ============================================================
+
+farming:
+  carrot:
+    material: CARROT
+    name: "Морковь"
+    price: 200
+  potato:
+    material: POTATO
+    name: "Картофель"
+    price: 200
+  beetroot:
+    material: BEETROOT
+    name: "Свёкла"
+    price: 250
+  wheat:
+    material: WHEAT
+    name: "Пшеница"
+    price: 250
+  sweet_berries:
+    material: SWEET_BERRIES
+    name: "Сладкие ягоды"
+    price: 200
+  cocoa_beans:
+    material: COCOA_BEANS
+    name: "Какао-бобы"
+    price: 250
+  cactus:
+    material: CACTUS
+    name: "Кактус"
+    price: 200
+  honeycomb:
+    material: HONEYCOMB
+    name: "Медовые соты"
+    price: 250
+  pumpkin:
+    material: PUMPKIN
+    name: "Тыква"
+    price: 225
+  melon:
+    material: MELON
+    name: "Блок арбуза"
+    price: 225
+
+mining:
+  copper_ingot:
+    material: COPPER_INGOT
+    name: "Медный слиток"
+    price: 250
+  coal:
+    material: COAL
+    name: "Уголь"
+    price: 240
+  amethyst_shard:
+    material: AMETHYST_SHARD
+    name: "Аметистовый осколок"
+    price: 500
+  brick:
+    material: BRICK
+    name: "Кирпич"
+    price: 200
+  quartz:
+    material: QUARTZ
+    name: "Кварц"
+    price: 300
+  cobblestone:
+    material: COBBLESTONE
+    name: "Булыжник"
+    price: 75
+  andesite:
+    material: ANDESITE
+    name: "Андезит"
+    price: 100
+  granite:
+    material: GRANITE
+    name: "Гранит"
+    price: 100
+  diorite:
+    material: DIORITE
+    name: "Диорит"
+    price: 100
+  nether_brick:
+    material: NETHER_BRICK
+    name: "Незер-кирпич"
+    price: 150
+
+hunting:
+  wool:
+    material: WHITE_WOOL
+    match-tag: "minecraft:wool"
+    name: "Шерсть"
+    price: 300
+  spider_eye:
+    material: SPIDER_EYE
+    name: "Паучий глаз"
+    price: 250
+  string:
+    material: STRING
+    name: "Нить"
+    price: 200
+  rotten_flesh:
+    material: ROTTEN_FLESH
+    name: "Плоть"
+    price: 175
+  bone:
+    material: BONE
+    name: "Кости"
+    price: 200
+  arrow:
+    material: ARROW
+    name: "Стрелы"
+    price: 225
+  gunpowder:
+    material: GUNPOWDER
+    name: "Порох"
+    price: 350
+  magma_cream:
+    material: MAGMA_CREAM
+    name: "Магма-слизь"
+    price: 350
+  blaze_rod:
+    material: BLAZE_ROD
+    name: "Огненные стержни"
+    price: 200
+  egg:
+    material: EGG
+    name: "Яйца"
+    price: 350
+
+hot:
+  cake:
+    material: CAKE
+    name: "Торт"
+    price: 400
+  pumpkin_pie:
+    material: PUMPKIN_PIE
+    name: "Тыквенный пирог"
+    price: 300
+  rabbit_stew:
+    material: RABBIT_STEW
+    name: "Тушёный кролик"
+    price: 350
+  beetroot_soup:
+    material: BEETROOT_SOUP
+    name: "Свекольный суп"
+    price: 300
+  mushroom_stew:
+    material: MUSHROOM_STEW
+    name: "Грибной суп"
+    price: 325
+  torch:
+    material: TORCH
+    name: "Факел"
+    price: 500
+  # Ниже — 4 дополнительных горячих товара,
+  # чтобы в категории было 10 вариантов, как и в остальных.
+  golden_carrot:
+    material: GOLDEN_CARROT
+    name: "Золотая морковь"
+    price: 450
+  golden_apple:
+    material: GOLDEN_APPLE
+    name: "Золотое яблоко"
+    price: 600
+  glistering_melon_slice:
+    material: GLISTERING_MELON_SLICE
+    name: "Светящийся ломтик арбуза"
+    price: 400
+  cookie:
+    material: COOKIE
+    name: "Печенье"
+    price: 275
