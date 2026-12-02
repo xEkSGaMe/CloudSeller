@@ -2,6 +2,8 @@ package ru.cloudseller.gui;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -63,9 +65,8 @@ public final class SellerMenu implements InventoryHolder {
 
         int rawSlot = event.getRawSlot();
         if (rawSlot >= inventory.getSize()) {
-            if (event.isShiftClick()) {
-                event.setCancelled(true);
-            }
+            // The top inventory is always completely filled, so normal clicks in the
+            // player's own inventory can be left alone.
             return;
         }
         event.setCancelled(true);
@@ -345,11 +346,30 @@ public final class SellerMenu implements InventoryHolder {
         if (name == null || name.isBlank()) {
             return;
         }
-        try {
-            Sound sound = Sound.valueOf(name.toUpperCase(Locale.ROOT));
+        Sound sound = resolveSound(name);
+        if (sound != null) {
             player.playSound(player.getLocation(), sound, 0.7f, 1.1f);
-        } catch (IllegalArgumentException ignored) {
+        }
+    }
+
+    /**
+     * Sound is an interface on modern Paper, so enum-style names cannot use
+     * {@code valueOf}. Public constants are read reflectively and namespaced keys
+     * such as {@code minecraft:entity.experience_orb.pickup} go through the registry.
+     */
+    private Sound resolveSound(String name) {
+        String trimmed = name.trim();
+        try {
+            return (Sound) Sound.class.getField(trimmed.toUpperCase(Locale.ROOT)).get(null);
+        } catch (ReflectiveOperationException | ClassCastException ignored) {
+            // Not an enum-style constant; try a namespaced key below.
+        }
+        try {
+            NamespacedKey key = NamespacedKey.fromString(trimmed.toLowerCase(Locale.ROOT));
+            return key == null ? null : Registry.SOUNDS.get(key);
+        } catch (RuntimeException ignored) {
             // Invalid sound names are ignored rather than breaking a sale.
+            return null;
         }
     }
 }

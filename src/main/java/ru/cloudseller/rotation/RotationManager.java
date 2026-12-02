@@ -37,11 +37,13 @@ public final class RotationManager {
     private final Map<String, Integer> sold = new HashMap<>();
     private final Map<LotCategory, List<LotDefinition>> current = new EnumMap<>(LotCategory.class);
     private final AtomicBoolean saving = new AtomicBoolean(false);
+    private final Object writeLock = new Object();
 
     private long windowStart;
     private long nextReset;
     private int hotSold;
     private boolean dirty;
+    private volatile boolean closed;
 
     public RotationManager(CloudSeller plugin, Config config, LotRegistry registry) {
         this.plugin = plugin;
@@ -85,7 +87,7 @@ public final class RotationManager {
                 }
                 definitions.add(definition);
             }
-            int expected = Math.min(config.amountFor(category), registry.count(category));
+            int expected = expectedAmount(category);
             if (definitions.size() != expected) {
                 valid = false;
             }
@@ -111,7 +113,6 @@ public final class RotationManager {
 
         sold.keySet().removeIf(id -> current.values().stream().noneMatch(list ->
                 list.stream().anyMatch(definition -> definition.id().equals(id))));
-        dirty = false;
     }
 
     /**
@@ -124,8 +125,14 @@ public final class RotationManager {
             return false;
         }
         long expectedStart = TimeUtil.currentWindowStart(config.zone(), config.resetHour(), config.intervalHours());
-        boolean empty = current.values().stream().anyMatch(List::isEmpty);
-        if (empty || windowStart != expectedStart || nextReset <= System.currentTimeMillis()) {
+        boolean incomplete = false;
+        for (LotCategory category : LotCategory.values()) {
+            if (current.get(category).size() < expectedAmount(category)) {
+                incomplete = true;
+                break;
+            }
+        }
+        if (incomplete || windowStart != expectedStart || nextReset <= System.currentTimeMillis()) {
             rotateTo(expectedStart);
             return true;
         }
@@ -150,8 +157,17 @@ public final class RotationManager {
     private List<LotDefinition> pick(LotCategory category) {
         List<LotDefinition> pool = new ArrayList<>(registry.byCategory(category));
         Collections.shuffle(pool, ThreadLocalRandom.current());
-        int amount = Math.min(config.amountFor(category), pool.size());
+        int amount = expectedAmount(category);
         return new ArrayList<>(pool.subList(0, amount));
+    }
+
+    /**
+     * Number of lots to display for a category: limited by configuration, by the
+     * number of available menu slots and by how many lots are actually loaded.
+     */
+    private int expectedAmount(LotCategory category) {
+        int slots = MenuLayout.slots(category).length;
+        return Math.min(Math.min(config.amountFor(category), slots), registry.count(category));
     }
 
     /**
@@ -260,7 +276,7 @@ public final class RotationManager {
     }
 
     public void saveAsync() {
-        if (!plugin.isEnabled()) {
+        if (closed || !plugin.isEnabled()) {
             saveNow();
             return;
         }
@@ -279,6 +295,9 @@ public final class RotationManager {
 
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             try {
+                if (closed) {
+                    return;
+                }
                 write(data);
             } catch (IOException exception) {
                 synchronized (this) {
@@ -291,10 +310,22 @@ public final class RotationManager {
         });
     }
 
-    public synchronized void saveNow() {
-        if (!dirty && file.exists()) {
-            return;
+    /**
+     * Marks the manager as shutting down and writes the latest state synchronously.
+     * Any in-flight async save will skip its write instead of overwriting this one.
+     */
+    public synchronized void shutdown() {
+        closed = true;
+        try {
+            write(serialize());
+        } catch (IOException exception) {
+            plugin.getLogger().severe("Не удалось сохранить rotation.yml: " + exception.getMessage());
         }
+    }
+
+    public synchronized void saveNow() {
+        // Always write on shutdown: an async save may still be pending or may have
+        // been cancelled, so relying on the dirty flag here could lose the last state.
         try {
             write(serialize());
         } catch (IOException exception) {
@@ -322,15 +353,19 @@ public final class RotationManager {
     }
 
     private void write(String data) throws IOException {
-        File parent = file.getParentFile();
-        if (parent != null) {
-            Files.createDirectories(parent.toPath());
-        }
-        Files.writeString(tempFile, data, StandardCharsets.UTF_8);
-        try {
-            Files.move(tempFile, file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        } catch (IOException atomicFailure) {
-            Files.move(tempFile, file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        // A periodic async save can overlap with the synchronous save on disable;
+        // serialize disk writes so both never use the same temp file at once.
+        synchronized (writeLock) {
+            File parent = file.getParentFile();
+            if (parent != null) {
+                Files.createDirectories(parent.toPath());
+            }
+            Files.writeString(tempFile, data, StandardCharsets.UTF_8);
+            try {
+                Files.move(tempFile, file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (IOException atomicFailure) {
+                Files.move(tempFile, file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            }
         }
     }
 }

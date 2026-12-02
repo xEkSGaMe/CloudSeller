@@ -100,7 +100,7 @@ public final class CloudSeller extends JavaPlugin {
             saveTask = null;
         }
         if (rotation != null) {
-            rotation.saveNow();
+            rotation.shutdown();
         }
         clickCooldowns.clear();
     }

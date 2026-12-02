@@ -16,7 +16,8 @@
         <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <paper.version>1.21.11-R0.1-SNAPSHOT</paper.version>
-        <towny.version>0.103.2.16</towny.version>
+        <!-- Compile against a stable Towny API; runs against the server's Towny build. -->
+        <towny.version>0.103.2.3</towny.version>
     </properties>
 
     <build>

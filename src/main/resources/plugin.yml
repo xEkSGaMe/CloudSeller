@@ -4,7 +4,7 @@ main: ru.cloudseller.CloudSeller
 api-version: '1.21'
 authors: [CloudSeller]
 description: Динамический купец с мировым банком Towny и налогом в казну города.
-softdepend: [Vault, Towny, Essentials]
+softdepend: [Vault, VaultUnlocked, Towny, Essentials]
 
 commands:
   seller:
